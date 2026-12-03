@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.7
+
+- **Campfires deal cards again with no-revive ascent mods.** With mods that remove the scout statues at campfires (MoreAscents' Ascent 13, for example), PEAK's own quicksave fails as the fire lights, and that used to stop the cards from being dealt. They are dealt now, and the log names the game error when it happens.
+- Checked against PEAK 3.1.0.
+- Thanks to the scout who reported it and guessed the cause.
+
 ## 0.9.6
 
 - **Slow loaders get their cards.** Anyone who finishes loading after a pick was dealt - a long True Final Ascent world build, or joining mid-run - is now dealt every pick they missed, one at a time, as soon as they're in. Works for friends without the mod too (the pick resolves on a short timer for them). Dying before your catch-up arrives no longer forfeits it.
