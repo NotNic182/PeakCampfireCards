@@ -16,6 +16,7 @@ namespace CampfireCards.Generated
     {
         [HarmonyPrefix] static void Prefix(Campfire __instance, bool updateSegment, out Campfire.FireState __state) { CampfireCards.Hooks.OnCampfireLitPrefix(__instance, updateSegment, out __state); }
         [HarmonyPostfix] static void Postfix(Campfire __instance, bool updateSegment, float burningFor, Campfire.FireState __state) { CampfireCards.Hooks.OnCampfireLit(__instance, updateSegment, burningFor, __state); }
+        [HarmonyFinalizer] static Exception Finalizer(Exception __exception, Campfire __instance, bool updateSegment, float burningFor, Campfire.FireState __state) { return CampfireCards.Hooks.OnCampfireLitFinalizer(__exception, __instance, updateSegment, burningFor, __state); }
     }
 
     [HarmonyPatch(typeof(CharacterAfflictions), "AddStatus", new Type[] { typeof(CharacterAfflictions.STATUSTYPE), typeof(float), typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(bool) })]

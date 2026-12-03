@@ -127,6 +127,7 @@ namespace CampfireCards
         /// <summary>hooks.json campfireLit prefix: remember the state before the RPC.</summary>
         public static void OnCampfireLitPrefix(Campfire __instance, bool updateSegment, out Campfire.FireState __state)
         {
+            _campfireLitHandled = false;
             __state = __instance.state;
             if (__state == Campfire.FireState.Lit || !RunState.RunStarted) return;
             if (TfaPresent) PickSession.CapturePreLitEligibility();   // a chained fire's key exists only in the postfix
@@ -144,6 +145,7 @@ namespace CampfireCards
         /// </summary>
         public static void OnCampfireLit(Campfire __instance, bool updateSegment, float burningFor, Campfire.FireState __state)
         {
+            _campfireLitHandled = true;
             if (__state == Campfire.FireState.Lit || !RunState.RunStarted) return;
             var local = Character.localCharacter;
             byte raw = FireKey(__instance);
@@ -187,6 +189,34 @@ namespace CampfireCards
             // a guest's view of what a fire should be keyed can diverge (late join, rejoin), and a wrongly queued entry
             // survives to deal a phantom session after host migration. Guests mirror the host via PickSessionStart.
             if (session && (!TfaPresent || NetSend.IsHost)) PickSession.RequestSession(1, key);
+        }
+
+        /// <summary>The postfix already handled the lighting in progress (the prefix clears it).</summary>
+        private static bool _campfireLitHandled;
+
+        /// <summary>
+        /// hooks.json campfireLit finalizer. Light_Rpc ends with the game's quicksave, and Quicksave.SaveNow rethrows
+        /// when it fails - which it does whenever the campfire's scout statue is gone (ascent mods that remove revive
+        /// statues: the save reads MapHandler.PreviousScoutStatue.IsSpent). Harmony skips postfixes when the original
+        /// throws, so a fire that DID light - state and segment already moved - dealt no cards. The lighting runs from
+        /// here instead; the game's exception travels on unchanged.
+        /// </summary>
+        public static Exception OnCampfireLitFinalizer(Exception __exception, Campfire __instance, bool updateSegment, float burningFor, Campfire.FireState __state)
+        {
+            if (__exception == null || _campfireLitHandled) return __exception;
+            try
+            {
+                if (__instance != null && __instance.state == Campfire.FireState.Lit)
+                {
+                    Plugin.Log.LogWarning($"The game's own campfire lighting failed after the fire lit ({__exception.GetType().Name}: {__exception.Message}); dealing cards anyway");
+                    OnCampfireLit(__instance, updateSegment, burningFor, __state);
+                }
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError("OnCampfireLitFinalizer: " + e);
+            }
+            return __exception;
         }
 
         // ------------------------------------------------------------------ chained-run campfires (True Final Ascent)
