@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.8
+
+- Version bump only - no gameplay changes since 0.9.7.
+
 ## 0.9.7
 
 - **Campfires deal cards again with no-revive ascent mods.** With mods that remove the scout statues at campfires (MoreAscents' Ascent 13, for example), PEAK's own quicksave fails as the fire lights, and that used to stop the cards from being dealt. They are dealt now, and the log names the game error when it happens.
