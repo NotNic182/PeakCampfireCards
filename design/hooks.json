@@ -48,9 +48,9 @@
       "postfixArgs": "Campfire __instance, bool updateSegment, float burningFor, Campfire.FireState __state",
       "handler": "OnCampfireLit",
       "runsOn": "all",
-      "purpose": "snapshot living scouts before Light_Rpc; Off -> Lit with updateSegment applies campfire effects and queues a pick for those scouts",
-      "verified": "Campfire.cs:461 [PunRPC] private void Light_Rpc(bool updateSegment, float burningFor); notes_world 2",
-      "finalizerArgs": ""
+      "purpose": "snapshot living scouts before Light_Rpc; Off -> Lit with updateSegment applies campfire effects and queues a pick for those scouts. The finalizer does the same when the game's own lighting throws after the fire lit (Harmony skips postfixes then)",
+      "verified": "PEAK 3.1.0 Campfire.cs:474 [PunRPC] private void Light_Rpc(bool updateSegment, float burningFor): state = Lit at :476, GoToSegment at :496, then Quicksave.SaveNow() at :505 - which RETHROWS on failure (Quicksave.cs:364), e.g. RunProgress.Create dereferencing a null MapHandler.PreviousScoutStatue when a mod removed the campfire's scout statue",
+      "finalizerArgs": "Exception __exception, Campfire __instance, bool updateSegment, float burningFor, Campfire.FireState __state"
     },
     {
       "id": "addStatus",
